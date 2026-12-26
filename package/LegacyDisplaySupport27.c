@@ -64,3 +64,43 @@ int sheng_devauth_map_rpmb_region(uint32_t memObj, uint64_t *paOut, uint64_t *le
 }
 
 #endif
+
+
+#if !XNU_TARGET_OS_OSX
+
+/*
+ * iPadOS 27 link stubs for the external-display / ALS-HID providers
+ * that are not part of the 27 legacy-display archive.  The weak-import
+ * references in LegacyDisplayProbe.cpp, ShengAls.c, ShengDp.cpp and
+ * BootDiagExport.c still need strong definitions for the arm64e kernel
+ * link; each stub reports "absent" so callers take their existing
+ * no-device paths instead of dereferencing a missing provider.
+ */
+void sheng_external_display_static_init_27_stub(void)
+    __asm__("__GLOBAL__sub_I_ShengExternalDisplay.cpp");
+void sheng_external_display_static_init_27_stub(void) {
+}
+
+void *sheng_external_display_allocate(void) {
+  return 0;
+}
+
+void sheng_ext_display_stats(uint32_t out[12]) {
+  if (out) {
+    for (int i = 0; i < 12; i++) {
+      out[i] = 0;
+    }
+  }
+}
+
+int sheng_als_hid_active(void) {
+  return 0;
+}
+
+void sheng_als_hid_report_lux(uint32_t mlux) {
+  (void)mlux;
+}
+
+volatile int32_t native_als_hid_stats[8];
+
+#endif
