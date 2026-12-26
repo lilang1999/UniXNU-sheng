@@ -24,7 +24,7 @@ workflows:
 
         git submodule update --init --recursive || true
 
-        git clone --recursive https://github.com/UniXNU/UniXNU.git UniXNU
+        perl -0pi -e "s/static const char wanted\[\] = \"userdata\";/char wanted[32] = \"userdata\"; (void) PE_parse_boot_arg_str (\"native-ufs-partition\", wanted, sizeof (wanted));/" drivers/ShengUfs/RootLayout.h; perl -0pi -e "s/c < sizeof \(wanted\)/c <= strlen (wanted)/" drivers/ShengUfs/RootLayout.h; grep -n "native-ufs-partition" drivers/ShengUfs/RootLayout.h; git clone --recursive https://github.com/UniXNU/UniXNU.git UniXNU
 
         if [ -n "$UNIXNU_REF" ]; then git -C UniXNU checkout "$UNIXNU_REF"; git -C UniXNU submodule update --init --recursive; fi
 
