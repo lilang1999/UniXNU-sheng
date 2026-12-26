@@ -1,0 +1,91 @@
+workflows:
+  unixnu-macos:
+    name: UniXNU sheng macOS 27.3
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      xcode: latest
+      vars:
+        HOMEBREW_NO_AUTO_UPDATE: '1'
+        UNIXNU_UNIQUE_CHIP_ID: '00000001'
+        UNIXNU_LAB_PASSWORD: password
+        OS_PROFILE: macos
+        RAM_TARGET: all
+        UNIXNU_REF: ''
+        WORK_DIR: UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos
+    cache:
+      cache_paths:
+      - $HOME/.cargo/registry
+      - $HOME/Library/Caches/Homebrew
+    scripts: &id001
+    - name: Clone sibling repos (UniXNU / NativeMetal / uefi-sheng)
+      script: 'set -e
+
+        git submodule update --init --recursive || true
+
+        git submodule update --init --recursive || true
+
+        git clone --recursive https://github.com/UniXNU/UniXNU.git UniXNU
+
+        if [ -n "$UNIXNU_REF" ]; then git -C UniXNU checkout "$UNIXNU_REF"; git -C UniXNU submodule update --init --recursive; fi
+
+        git clone https://github.com/UniXNU/NativeMetal.git NativeMetal
+
+        git clone https://github.com/UniXNU/uefi-sheng.git uefi-sheng
+
+        git -C uefi-sheng checkout f8cd5789f33614fabee0901fbb512b050efbaa58
+
+        df -h . ; uname -m ; sysctl -n machdep.cpu.brand_string || true
+
+        '
+    - name: Select Xcode 26
+      script: "set -e\nXCODE_DEV=\"\"\nif [ -d \"/Applications/Xcode_26.6.app/Contents/Developer\" ]; then\n  XCODE_DEV=\"/Applications/Xcode_26.6.app/Contents/Developer\"\nelse\n  LATEST_26=$(ls -d /Applications/Xcode_26.*.app\
+        \ 2>/dev/null | sort -V | tail -n 1 || true)\n  if [ -n \"$LATEST_26\" ]; then XCODE_DEV=\"$LATEST_26/Contents/Developer\";\n  elif [ -d \"/Applications/Xcode.app/Contents/Developer\" ]; then XCODE_DEV=\"\
+        /Applications/Xcode.app/Contents/Developer\"; fi\nfi\n[ -n \"$XCODE_DEV\" ] || { echo \"No usable Xcode under /Applications\"; ls /Applications | grep -i xcode; exit 1; }\necho \"DEVELOPER_DIR=$XCODE_DEV\"\
+        \ >> \"$CM_ENV\"\nexport DEVELOPER_DIR=\"$XCODE_DEV\"\nxcodebuild -version\nxcrun --sdk iphoneos --show-sdk-version\n"
+    - name: Tools (Homebrew ARM bottles, no source compile expected)
+      script: "set -e\nbrew install dtc llvm lld cmake mtools ninja bison pkgconf rustup blacktop/tap/ipsw unifdef zstd openssl@3 glslang\nLLVM_PREFIX=$(brew --prefix llvm); LLD_PREFIX=$(brew --prefix lld);\
+        \ BISON_PREFIX=$(brew --prefix bison)\nTOOLCHAIN_DIR=\"$(pwd)/uefi-toolchain\"; mkdir -p \"$TOOLCHAIN_DIR\"\nfor name in clang llvm-lib llvm-rc llvm-nm llvm-objcopy; do ln -sf \"$LLVM_PREFIX/bin/$name\"\
+        \ \"$TOOLCHAIN_DIR/$name\"; done\nln -sf \"$LLD_PREFIX/bin/lld-link\" \"$TOOLCHAIN_DIR/lld-link\"\n{\n  echo \"CLANG_BIN=$TOOLCHAIN_DIR/\"\n  echo \"NATIVE_METAL_DIR=$(pwd)/NativeMetal\"\n  echo\
+        \ \"UNIXNU_NATIVEMETAL_DIR=$(pwd)/NativeMetal\"\n  echo \"PATH=$HOME/.cargo/bin:$BISON_PREFIX/bin:$PATH\"\n} >> \"$CM_ENV\"\nexport PATH=\"$HOME/.cargo/bin:$BISON_PREFIX/bin:$PATH\"\nRUST_CHANNEL=\"\
+        stable\"\nif [ -f \"NativeMetal/rust-toolchain.toml\" ]; then\n  PARSED=$(python3 -c \"import tomllib,pathlib;print(tomllib.loads(pathlib.Path('NativeMetal/rust-toolchain.toml').read_text()).get('toolchain',{}).get('channel','stable'))\"\
+        )\n  [ -n \"$PARSED\" ] && RUST_CHANNEL=\"$PARSED\"\nfi\nrustup toolchain install \"$RUST_CHANNEL\" --profile minimal --component rust-src\nrustup default \"$RUST_CHANNEL\"\nok=1\nfor t in clang\
+        \ xcodebuild make git ninja cmake dtc fdtget fdtput aea compression_tool mformat mcopy ipsw unifdef zstd; do\n  command -v \"$t\" >/dev/null || { echo \"missing tool: $t\"; ok=0; }\ndone\nfor t\
+        \ in lld-link llvm-lib llvm-rc llvm-nm llvm-objcopy; do\n  [ -x \"$TOOLCHAIN_DIR/$t\" ] || { echo \"missing LLVM tool: $t\"; ok=0; }\ndone\n[ \"$ok\" = 1 ]\n"
+    - name: Package images
+      script: "set -e\nscripts/package.sh --os \"$OS_PROFILE\" --page-size 16k --ram \"$RAM_TARGET\" \\\n  --gpu-backend native --unixnu ./UniXNU --uefi ./uefi-sheng --init-data\nls -lh \"$WORK_DIR\"/boot/\
+        \ \"$WORK_DIR\"/payload/ \"$WORK_DIR\"/kernel/ || true\n"
+    artifacts:
+    - UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/boot/boot*.img
+    - UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/payload/payload.img
+    - UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/kernel/kernel.macho
+    - UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/package.manifest.json
+    - UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/runtime/data.dbr
+    - UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/runtime/inputs.json
+  unixnu-ipados27:
+    name: UniXNU sheng iPadOS 27
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      xcode: latest
+      vars:
+        HOMEBREW_NO_AUTO_UPDATE: '1'
+        UNIXNU_UNIQUE_CHIP_ID: '00000001'
+        UNIXNU_LAB_PASSWORD: password
+        OS_PROFILE: '27'
+        RAM_TARGET: 16gb
+        UNIXNU_REF: 24d4779e28a6536f18d42bdcb1ea5ce8f5a09009
+        WORK_DIR: UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27
+    cache:
+      cache_paths:
+      - $HOME/.cargo/registry
+      - $HOME/Library/Caches/Homebrew
+      - UniXNU/.cache/apple-auth-deps
+    scripts: *id001
+    artifacts:
+    - UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/boot/boot*.img
+    - UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/payload/payload.img
+    - UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/kernel/kernel.macho
+    - UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/package.manifest.json
+    - UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr
+    - UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/inputs.json
