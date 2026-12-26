@@ -81,8 +81,8 @@ workflows:
         UNIXNU_LAB_PASSWORD: password
         OS_PROFILE: '27'
         RAM_TARGET: 16gb
-        DEVICE_REF: v1.0.0
-      UNIXNU_REF: 24d4779e28a6536f18d42bdcb1ea5ce8f5a09009
+        DEVICE_REF: 'v1.0.0'
+        UNIXNU_REF: 24d4779e28a6536f18d42bdcb1ea5ce8f5a09009
         NATIVEMETAL_REF: 7b8620cbd28a257d87d67d1ce3298dd4ad7f8911
         WORK_DIR: UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27
     cache:
