@@ -30,9 +30,15 @@ workflows:
 
         git clone https://github.com/UniXNU/NativeMetal.git NativeMetal
 
+          if [ -n "$NATIVEMETAL_REF" ]; then git -C NativeMetal checkout "$NATIVEMETAL_REF"; fi
+
         git clone https://github.com/UniXNU/uefi-sheng.git uefi-sheng
 
         git -C uefi-sheng checkout f8cd5789f33614fabee0901fbb512b050efbaa58
+
+          echo "UniXNU HEAD: $(git -C UniXNU rev-parse HEAD)"
+          echo "NativeMetal HEAD: $(git -C NativeMetal rev-parse HEAD)"
+          echo "uefi-sheng HEAD: $(git -C uefi-sheng rev-parse HEAD)"
 
         df -h . ; uname -m ; sysctl -n machdep.cpu.brand_string || true
 
@@ -73,7 +79,8 @@ workflows:
         UNIXNU_LAB_PASSWORD: password
         OS_PROFILE: '27'
         RAM_TARGET: 16gb
-        UNIXNU_REF: 24d4779e28a6536f18d42bdcb1ea5ce8f5a09009
+        UNIXNU_REF: 4a9aab78c1f42c1819ad8e994da7743e4ad1e14a
+        NATIVEMETAL_REF: 13fdbead63070f54d7f0a95dfbbac80874fc1c81
         WORK_DIR: UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27
     cache:
       cache_paths:
