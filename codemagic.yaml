@@ -10,17 +10,22 @@ workflows:
         UNIXNU_UNIQUE_CHIP_ID: '00000001'
         UNIXNU_LAB_PASSWORD: password
         OS_PROFILE: macos
+        DEVICE_REF:  'v1.0.0'
+        UNIXNU_REF:  '24d4779e28a6536f18d42bdcb1ea5ce8f5a09009'
+        NATIVEMETAL_REF:  '7b8620cbd28a257d87d67d1ce3298dd4ad7f8911'
         RAM_TARGET: all
         WORK_DIR: UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos
     cache:
       cache_paths:
       - $HOME/.cargo/registry
       - $HOME/Library/Caches/Homebrew
+      
     scripts: &id001
     - name: Clone sibling repos (UniXNU / NativeMetal / uefi-sheng)
       script: 'set -e
 
           if [ -n "$DEVICE_REF" ]; then git fetch --depth=1 origin tag "$DEVICE_REF"; git checkout FETCH_HEAD; echo "Device HEAD: $(git rev-parse HEAD) ($DEVICE_REF)"; fi
+          perl  -0pi  -e  "s/data_gib  =  210/data_gib  =  192/"  board.toml;  grep  -n  data_gib  board.toml
 
         git submodule update --init --recursive || true
 
