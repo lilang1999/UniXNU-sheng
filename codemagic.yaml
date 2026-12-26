@@ -11,7 +11,6 @@ workflows:
         UNIXNU_LAB_PASSWORD: password
         OS_PROFILE: macos
         RAM_TARGET: all
-        UNIXNU_REF: ''
         WORK_DIR: UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos
     cache:
       cache_paths:
