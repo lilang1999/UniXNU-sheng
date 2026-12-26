@@ -25,7 +25,7 @@ workflows:
       script: 'set -e
 
           if [ -n "$DEVICE_REF" ]; then git fetch --depth=1 origin tag "$DEVICE_REF"; git checkout FETCH_HEAD; echo "Device HEAD: $(git rev-parse HEAD) ($DEVICE_REF)"; fi
-          perl  -0pi  -e  "s/data_gib  =  210/data_gib  =  192/"  board.toml;  grep  -n  data_gib  board.toml
+          ;  perl  -0pi  -e  "s/data_gib  =  210/data_gib  =  192/"  board.toml;  grep  -n  data_gib  board.toml
 
         git submodule update --init --recursive || true
 
