@@ -132,6 +132,10 @@ jobs:
           UNIXNU_REF=$(resolve_ref "UniXNU/UniXNU" "$INPUT_UNIXNU_REF" "$PIN_UNIXNU")
           NATIVEMETAL_REF=$(resolve_ref "UniXNU/NativeMetal" "$INPUT_NATIVEMETAL_REF" "$PIN_NATIVEMETAL")
           UEFI_REF="$PIN_UEFI"
+          if [ "$OS_INPUT" = "27" ]; then
+            UNIXNU_REF="82b847c4ac3f68a57024b3082ffa3a03442defd9"
+            UEFI_REF="66421cb7bb5694843aec8de1ca3d1de4c20cca38"
+          fi
           echo "Resolved companion refs (ref=${REF_TYPE}:${REF_NAME}):"
           echo "  UniXNU:      $UNIXNU_REF"
           echo "  NativeMetal: $NATIVEMETAL_REF"
@@ -169,25 +173,55 @@ jobs:
             echo "cfg_dir=$CFG_DIR"
             echo "effective_page=$EFFECTIVE_PAGE"
             echo "uses_seed=$USES_SEED"
-            echo "work_dir=UniXNU/out/sheng/$OS_DIR/$CFG_DIR"
+            if [ "$OS_INPUT" = "27" ]; then
+              echo "work_dir=device/UniXNU/out/sheng/$OS_DIR/$CFG_DIR"
+            else
+              echo "work_dir=UniXNU/out/sheng/$OS_DIR/$CFG_DIR"
+            fi
           } >> "$GITHUB_OUTPUT"
+
+      - name: Checkout dnuya device (iPadOS 27)
+        if: inputs.os == '27'
+        working-directory: device
+        run: |
+          set -e
+          git remote add dnuya https://github.com/aipxu7xs/UniXNU-sheng-dnuya.git 2>/dev/null || true
+          git fetch --depth=1 dnuya aa2577f27d2542132662e719b155a4cc16d95095
+          git checkout FETCH_HEAD
+          echo "Device HEAD: $(git rev-parse HEAD)"
+          git submodule update --init --recursive || true
+          git submodule update --init --recursive || true
+          perl -0pi -e "s/\"native-ufs-root=1\",/\"native-ufs-root=1\", \"native-ufs-partition=ipadosx\",/" board.toml
+          grep -c native-ufs-partition=ipadosx board.toml || exit 1
+          grep -n -B2 -A2 native-ufs-partition board.toml
+          perl -0pi -e "s/data_gib = 215/data_gib = 192/" board.toml
+          perl -0pi -e "s/data_gib = 210/data_gib = 192/" board.toml
+          grep -n data_gib board.toml
+          grep -Eq "data_gib = 192" board.toml || exit 1
+          perl -0pi -e "s/static const char wanted\[\] = \"userdata\";/char wanted[32] = \"userdata\"; (void) PE_parse_boot_arg_str (\"native-ufs-partition\", wanted, sizeof (wanted));/" drivers/ShengUfs/RootLayout.h
+          grep -n native-ufs-partition drivers/ShengUfs/RootLayout.h || exit 1
+          perl -0pi -e "s/c < sizeof \(wanted\)/c <= strlen (wanted)/" drivers/ShengUfs/RootLayout.h
+          grep -n "native-ufs-partition" drivers/ShengUfs/RootLayout.h
 
       - uses: actions/checkout@v4
         with:
           repository: UniXNU/UniXNU
           ref: ${{ steps.refs.outputs.unixnu_ref }}
-          path: UniXNU
+          path: ${{ inputs.os == '27' && 'device/UniXNU' || 'UniXNU' }}
           submodules: recursive
       - uses: actions/checkout@v4
+        
         with:
           repository: UniXNU/NativeMetal
           ref: ${{ steps.refs.outputs.nativemetal_ref }}
+        
           path: NativeMetal
+        if: inputs.os != '27'
       - uses: actions/checkout@v4
         with:
           repository: UniXNU/uefi-sheng
           ref: ${{ steps.refs.outputs.uefi_ref }}
-          path: uefi-sheng
+          path: ${{ inputs.os == '27' && 'device/uefi-sheng' || 'uefi-sheng' }}
           submodules: false
 
       - name: select Xcode
@@ -284,7 +318,7 @@ jobs:
       - uses: actions/cache@v4
         if: inputs.os == '27'
         with:
-          path: UniXNU/.cache/apple-auth-deps
+          path: ${{ inputs.os == '27' && 'device/UniXNU' || 'UniXNU' }}/.cache/apple-auth-deps
           key: apple-auth-deps-v0.1.3-mbedtls-3.6.2-${{ hashFiles('UniXNU/scripts/apple-auth-compat/anisetted/apple-auth-store-v1-md.patch') }}-${{ inputs.os }}
 
       - uses: actions/cache/restore@v4
@@ -340,6 +374,11 @@ jobs:
           if [ -z "$UNIXNU_LAB_PASSWORD" ]; then
             export UNIXNU_LAB_PASSWORD="password"
             echo "::warning::UNIXNU_LAB_PASSWORD is not set; using public default password 'password' for user 'unixnu'. Change it after first login!"
+          fi
+          
+          if [ "$OS_PROFILE" = "27" ]; then
+            scripts/package.sh --os 27 --unixnu ./UniXNU --uefi ./uefi-sheng
+            exit 0
           fi
           args=(
             --os "$OS_PROFILE"
