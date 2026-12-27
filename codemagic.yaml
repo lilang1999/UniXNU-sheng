@@ -24,8 +24,12 @@ workflows:
     - name: Clone sibling repos (UniXNU / NativeMetal / uefi-sheng)
       script: 'set -e
 
+        if [ "$OS_PROFILE" = "27" ]; then cp package/LegacyDisplaySupport27.c /tmp/LegacyDisplaySupport27.c.fork; fi
+
           if [ -n "$DEVICE_REF" ]; then git fetch --depth=1 origin tag "$DEVICE_REF"; git checkout FETCH_HEAD; echo "Device HEAD: $(git rev-parse HEAD) ($DEVICE_REF)"; fi
           ;  perl  -0pi  -e  "s/data_gib  =  210/data_gib  =  192/"  board.toml;  grep  -n  data_gib  board.toml
+
+        if [ "$OS_PROFILE" = "27" ]; then cp /tmp/LegacyDisplaySupport27.c.fork package/LegacyDisplaySupport27.c; grep -c sheng_external_display_allocate package/LegacyDisplaySupport27.c; perl -0pi -e "s/\"native-ufs-root=1\",/\"native-ufs-root=1\", \"native-ufs-partition=ipadosx\",/" board.toml; grep -c native-ufs-partition=ipadosx board.toml; perl -0pi -e "s/data_gib = 215/data_gib = 192/" board.toml; fi
 
         git submodule update --init --recursive || true
 
@@ -86,7 +90,7 @@ workflows:
         UNIXNU_LAB_PASSWORD: password
         OS_PROFILE: '27'
         RAM_TARGET: 16gb
-        DEVICE_REF: 'main'
+        DEVICE_REF: 'v1.0.0'
         UNIXNU_REF: 24d4779e28a6536f18d42bdcb1ea5ce8f5a09009
         NATIVEMETAL_REF: 7b8620cbd28a257d87d67d1ce3298dd4ad7f8911
         WORK_DIR: UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27
