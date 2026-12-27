@@ -26,10 +26,10 @@ workflows:
 
         if [ "$OS_PROFILE" = "27" ]; then cp package/LegacyDisplaySupport27.c /tmp/LegacyDisplaySupport27.c.fork; fi
 
-          if [ -n "$DEVICE_REF" ]; then git fetch --depth=1 origin tag "$DEVICE_REF"; git checkout FETCH_HEAD; echo "Device HEAD: $(git rev-parse HEAD) ($DEVICE_REF)"; fi
+          if [ "$OS_PROFILE" = "27" ]; then git remote add upstream https://github.com/UniXNU/UniXNU-sheng.git 2>/dev/null || true; git fetch --depth=1 upstream main; git checkout FETCH_HEAD; echo "Device HEAD: $(git rev-parse HEAD)"; elif [ -n "$DEVICE_REF" ]; then git fetch --depth=1 origin tag "$DEVICE_REF"; git checkout FETCH_HEAD; echo "Device HEAD: $(git rev-parse HEAD) ($DEVICE_REF)"; fi
           ;  perl  -0pi  -e  "s/data_gib  =  210/data_gib  =  192/"  board.toml;  grep  -n  data_gib  board.toml
 
-        if [ "$OS_PROFILE" = "27" ]; then cp /tmp/LegacyDisplaySupport27.c.fork package/LegacyDisplaySupport27.c; grep -c sheng_external_display_allocate package/LegacyDisplaySupport27.c; perl -0pi -e "s/\"native-ufs-root=1\",/\"native-ufs-root=1\", \"native-ufs-partition=ipadosx\",/" board.toml; grep -c native-ufs-partition=ipadosx board.toml; perl -0pi -e "s/data_gib = 215/data_gib = 192/" board.toml; fi
+        if [ "$OS_PROFILE" = "27" ]; then python3 -c "fork=open(\"/tmp/LegacyDisplaySupport27.c.fork\").read(); snippet=fork[fork.index(\"volatile int32_t native_als_hid_stats\"):fork.rindex(\"#endif\")]; open(\"package/LegacyDisplaySupport27.c\",\"a\").write(chr(10)+\"#if \"+chr(33)+\"XNU_TARGET_OS_OSX\"+chr(10)+snippet+\"#endif\"+chr(10))"; grep -c sheng_external_display_allocate package/LegacyDisplaySupport27.c; perl -0pi -e "s/\"native-ufs-root=1\",/\"native-ufs-root=1\", \"native-ufs-partition=ipadosx\",/" board.toml; grep -c native-ufs-partition=ipadosx board.toml; grep -n -B2 -A2 native-ufs-partition board.toml; perl -0pi -e "s/data_gib = 215/data_gib = 192/" board.toml; grep -n data_gib board.toml; echo "Device HEAD: $(git rev-parse HEAD)"; fi
 
         git submodule update --init --recursive || true
 
@@ -90,9 +90,9 @@ workflows:
         UNIXNU_LAB_PASSWORD: password
         OS_PROFILE: '27'
         RAM_TARGET: 16gb
-        DEVICE_REF: 'v1.0.0'
-        UNIXNU_REF: 24d4779e28a6536f18d42bdcb1ea5ce8f5a09009
-        NATIVEMETAL_REF: 7b8620cbd28a257d87d67d1ce3298dd4ad7f8911
+        DEVICE_REF: 'upstream-main'
+        UNIXNU_REF: e839161d2405ef2fcb4bea26ba72e6203aabc1bf
+        NATIVEMETAL_REF: 6e484f522ef620d1fa93a58a32f3f27ea054b43e
         WORK_DIR: UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27
     cache:
       cache_paths:
