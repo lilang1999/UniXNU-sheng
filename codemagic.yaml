@@ -52,7 +52,7 @@ workflows:
           if [ "$OS_PROFILE" != "27" ]; then echo "NativeMetal HEAD: $(git -C NativeMetal rev-parse HEAD)"; fi;
           echo "uefi-sheng HEAD: $(git -C uefi-sheng rev-parse HEAD)"
 
-        df -h . ; uname -m ; sysctl -n machdep.cpu.brand_string || true
+        find uefi-sheng -path "*VfrCompile/GNUmakefile" -exec sh -c "grep -q NOTPARALLEL \$1 || printf \"\n.NOTPARALLEL:\n\" >> \$1; echo VfrCompile-notparallel: \$1" _ {} \; ; df -h . ; uname -m ; sysctl -n machdep.cpu.brand_string || true
 
         '
     - name: Select Xcode 26
