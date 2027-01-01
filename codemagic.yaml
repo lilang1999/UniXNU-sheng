@@ -5,6 +5,8 @@ workflows:
     max_build_duration: 120
     environment:
       xcode: latest
+      groups:
+      - macos
       vars:
         HOMEBREW_NO_AUTO_UPDATE: '1'
         # UNIXNU_UNIQUE_CHIP_ID is provided by the Codemagic environment variable
