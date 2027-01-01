@@ -25,7 +25,7 @@ workflows:
 
         
 
-          if [ "$OS_PROFILE" = "27" ]; then git remote add dnuya https://github.com/aipxu7xs/UniXNU-sheng-dnuya.git 2>/dev/null || true; git fetch --depth=1 dnuya "$DEVICE_REF"; git checkout FETCH_HEAD; echo "Device HEAD: $(git rev-parse HEAD)"; elif [ -n "$DEVICE_REF" ]; then git fetch --depth=1 origin tag "$DEVICE_REF"; git checkout FETCH_HEAD; echo "Device HEAD: $(git rev-parse HEAD) ($DEVICE_REF)"; fi
+          if [ "$OS_PROFILE" = "27" ]; then git remote add dnuya https://github.com/aipxu7xs/UniXNU-sheng-dnuya.git 2>/dev/null || true; git fetch --no-tags dnuya "$DEVICE_REF"; git checkout FETCH_HEAD; test "$(git rev-parse HEAD)" = "$DEVICE_REF"; echo "Device HEAD: $(git rev-parse HEAD)"; elif [ -n "$DEVICE_REF" ]; then git fetch --no-tags origin tag "$DEVICE_REF"; git checkout FETCH_HEAD; echo "Device HEAD: $(git rev-parse HEAD) ($DEVICE_REF)"; fi
           ;  perl  -0pi  -e  "s/data_gib  =  210/data_gib  =  192/"  board.toml;  grep  -n  data_gib  board.toml
 
         if [ "$OS_PROFILE" = "27" ]; then perl -0pi -e "s/\"native-ufs-root=1\",/\"native-ufs-root=1\", \"native-ufs-partition=ipadosx\",/" board.toml; grep -c native-ufs-partition=ipadosx board.toml || exit 1; grep -n -B2 -A2 native-ufs-partition board.toml; perl -0pi -e "s/data_gib = 215/data_gib = 192/" board.toml; grep -n data_gib board.toml; echo "Device HEAD: $(git rev-parse HEAD)"; fi
@@ -34,20 +34,20 @@ workflows:
 
         git submodule update --init --recursive || true
 
-        perl -0pi -e "s/static const char wanted\[\] = \"userdata\";/char wanted[32] = \"userdata\"; (void) PE_parse_boot_arg_str (\"native-ufs-partition\", wanted, sizeof (wanted));/" drivers/ShengUfs/RootLayout.h; if [ "$OS_PROFILE" = "27" ]; then grep -n native-ufs-partition drivers/ShengUfs/RootLayout.h || exit 1; fi; perl -0pi -e "s/c < sizeof \(wanted\)/c <= strlen (wanted)/" drivers/ShengUfs/RootLayout.h; grep -n "native-ufs-partition" drivers/ShengUfs/RootLayout.h; git clone --recursive https://github.com/UniXNU/UniXNU.git UniXNU
+        perl -0pi -e "s/static const char wanted\[\] = \"userdata\";/char wanted[32] = \"userdata\"; (void) PE_parse_boot_arg_str (\"native-ufs-partition\", wanted, sizeof (wanted));/" drivers/ShengUfs/RootLayout.h; if [ "$OS_PROFILE" = "27" ]; then grep -n native-ufs-partition drivers/ShengUfs/RootLayout.h || exit 1; fi; perl -0pi -e "s/c < sizeof \(wanted\)/c <= strlen (wanted)/" drivers/ShengUfs/RootLayout.h; grep -n "native-ufs-partition" drivers/ShengUfs/RootLayout.h; git clone https://github.com/UniXNU/UniXNU.git UniXNU
 
-        if [ -n "$UNIXNU_REF" ]; then git -C UniXNU checkout "$UNIXNU_REF"; git -C UniXNU submodule update --init --recursive; fi
+        if [ -n "$UNIXNU_REF" ]; then git -C UniXNU fetch --no-tags origin "$UNIXNU_REF"; git -C UniXNU checkout FETCH_HEAD; test "$(git -C UniXNU rev-parse HEAD)" = "$UNIXNU_REF"; git -C UniXNU submodule update --init --recursive; fi
 
         if [ "$OS_PROFILE" != "27" ]; then git clone https://github.com/UniXNU/NativeMetal.git NativeMetal; fi
 
-          if [ "$OS_PROFILE" != "27" ] && [ -n "$NATIVEMETAL_REF" ]; then git -C NativeMetal checkout "$NATIVEMETAL_REF"; fi
+          if [ "$OS_PROFILE" != "27" ] && [ -n "$NATIVEMETAL_REF" ]; then git -C NativeMetal fetch --no-tags origin "$NATIVEMETAL_REF"; git -C NativeMetal checkout FETCH_HEAD; test "$(git -C NativeMetal rev-parse HEAD)" = "$NATIVEMETAL_REF"; fi
 
         git clone https://github.com/UniXNU/uefi-sheng.git uefi-sheng
 
-        if [ "$OS_PROFILE" = "27" ]; then git -C uefi-sheng fetch --depth=1 origin 66421cb7bb5694843aec8de1ca3d1de4c20cca38; git -C uefi-sheng checkout FETCH_HEAD; else git -C uefi-sheng checkout f8cd5789f33614fabee0901fbb512b050efbaa58; fi
+        if [ "$OS_PROFILE" = "27" ]; then git -C uefi-sheng fetch --no-tags origin 66421cb7bb5694843aec8de1ca3d1de4c20cca38; git -C uefi-sheng checkout FETCH_HEAD; test "$(git -C uefi-sheng rev-parse HEAD)" = "66421cb7bb5694843aec8de1ca3d1de4c20cca38"; else git -C uefi-sheng fetch --no-tags origin f8cd5789f33614fabee0901fbb512b050efbaa58; git -C uefi-sheng checkout FETCH_HEAD; test "$(git -C uefi-sheng rev-parse HEAD)" = "f8cd5789f33614fabee0901fbb512b050efbaa58"; fi
 
-          echo "UniXNU HEAD: $(git -C UniXNU rev-parse HEAD)"
-          if [ "$OS_PROFILE" != "27" ]; then echo "NativeMetal HEAD: $(git -C NativeMetal rev-parse HEAD)"; fi
+          echo "UniXNU HEAD: $(git -C UniXNU rev-parse HEAD)";
+          if [ "$OS_PROFILE" != "27" ]; then echo "NativeMetal HEAD: $(git -C NativeMetal rev-parse HEAD)"; fi;
           echo "uefi-sheng HEAD: $(git -C uefi-sheng rev-parse HEAD)"
 
         df -h . ; uname -m ; sysctl -n machdep.cpu.brand_string || true
