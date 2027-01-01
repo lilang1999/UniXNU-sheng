@@ -63,7 +63,7 @@ concurrency:
 
 jobs:
   package:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 360
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
@@ -377,6 +377,7 @@ jobs:
           fi
           
           if [ "$OS_PROFILE" = "27" ]; then
+            for d in UniXNU uefi-sheng; do if [ -d "$d" ] && [ ! -e "../$d" ]; then ln -sfn "$(pwd)/$d" "../$d"; fi; done
             scripts/package.sh --os 27 --unixnu ./UniXNU --uefi ./uefi-sheng
             exit 0
           fi
