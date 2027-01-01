@@ -12,8 +12,8 @@ workflows:
         # UNIXNU_UNIQUE_CHIP_ID is provided by the Codemagic environment variable
         UNIXNU_LAB_PASSWORD: password
         OS_PROFILE: macos
-        UNIXNU_REF:  '114d5fa7cfd0a8108a5c40e95dea0fd6c6aa1197'
-        NATIVEMETAL_REF:  '2ff51c48d99817a3ae586108388e8a3af4cd219b'
+        UNIXNU_REF:  '24d4779e28a6536f18d42bdcb1ea5ce8f5a09009'
+        NATIVEMETAL_REF:  '7b8620cbd28a257d87d67d1ce3298dd4ad7f8911'
         RAM_TARGET: 16gb
         WORK_DIR: UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos
     cache:
