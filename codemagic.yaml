@@ -47,7 +47,7 @@ workflows:
         git clone https://github.com/UniXNU/uefi-sheng.git uefi-sheng
 
         if [ "$OS_PROFILE" = "27" ]; then git -C uefi-sheng fetch --no-tags origin 66421cb7bb5694843aec8de1ca3d1de4c20cca38; git -C uefi-sheng checkout FETCH_HEAD; test "$(git -C uefi-sheng rev-parse HEAD)" = "66421cb7bb5694843aec8de1ca3d1de4c20cca38"; else git -C uefi-sheng fetch --no-tags origin f8cd5789f33614fabee0901fbb512b050efbaa58; git -C uefi-sheng checkout FETCH_HEAD; test "$(git -C uefi-sheng rev-parse HEAD)" = "f8cd5789f33614fabee0901fbb512b050efbaa58"; fi
- perl  -pi  -e  s,^---.dev/null,---    \x20/dev/null,  UniXNU/patches/mesa/*.patch ;
+ ; perl -pi -e "s,^--- dev/null,--- /dev/null," UniXNU/patches/mesa/*.patch;
  
           echo "UniXNU HEAD: $(git -C UniXNU rev-parse HEAD)";
           if [ "$OS_PROFILE" != "27" ]; then echo "NativeMetal HEAD: $(git -C NativeMetal rev-parse HEAD)"; fi;
