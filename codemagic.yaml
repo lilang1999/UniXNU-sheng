@@ -70,7 +70,7 @@ workflows:
         \ xcodebuild make git ninja cmake dtc fdtget fdtput aea compression_tool mformat mcopy ipsw unifdef zstd; do\n  command -v \"$t\" >/dev/null || { echo \"missing tool: $t\"; ok=0; }\ndone\nfor t\
         \ in lld-link llvm-lib llvm-rc llvm-nm llvm-objcopy; do\n  [ -x \"$TOOLCHAIN_DIR/$t\" ] || { echo \"missing LLVM tool: $t\"; ok=0; }\ndone\n[ \"$ok\" = 1 ]\n"
     - name: Package images
-      script: "set -e\nfor d in UniXNU uefi-sheng NativeMetal; do if [ -d \"$d\" ] && { [ ! -e \"../$d\" ] || [ -L \"../$d\" ]; }; then ln -sfn \"$(pwd)/$d\" \"../$d\"; fi; done\nls -ld ../UniXNU ../uefi-sheng\ntest -f ../UniXNU/unixnu\nif [ \"$OS_PROFILE\" = \"27\" ]; then scripts/package.sh --os 27 --uefi ./uefi-sheng; else scripts/package.sh --os \"$OS_PROFILE\" --page-size 16k --ram \"$RAM_TARGET\" \\\n  --gpu-backend native --unixnu ./UniXNU --uefi ./uefi-sheng --init-data; fi\nls -lh \"$WORK_DIR\"/boot/\
+      script: "set -e\nfor d in UniXNU uefi-sheng NativeMetal; do if [ -d \"$d\" ] && { [ ! -e \"../$d\" ] || [ -L \"../$d\" ]; }; then ln -sfn \"$(pwd)/$d\" \"../$d\"; fi; done\nls -ld ../UniXNU ../uefi-sheng\ntest -f ../UniXNU/unixnu\nif [ \"$OS_PROFILE\" = \"27\" ]; then scripts/package.sh --os 27 --uefi ./uefi-sheng--init-data; else scripts/package.sh --os \"$OS_PROFILE\" --page-size 16k --ram \"$RAM_TARGET\" \\\n  --gpu-backend native --unixnu ./UniXNU --uefi ./uefi-sheng --init-data; fi\nls -lh \"$WORK_DIR\"/boot/\
         \ \"$WORK_DIR\"/payload/ \"$WORK_DIR\"/kernel/ || true\n"
     artifacts:
     - UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/boot/boot*.img
