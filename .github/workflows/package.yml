@@ -378,7 +378,7 @@ jobs:
           
           if [ "$OS_PROFILE" = "27" ]; then
             for d in UniXNU uefi-sheng; do if [ -d "$d" ] && [ ! -e "../$d" ]; then ln -sfn "$(pwd)/$d" "../$d"; fi; done
-            scripts/package.sh --os 27 --unixnu ./UniXNU --uefi ./uefi-sheng
+            scripts/package.sh --os 27 --unixnu ./UniXNU --uefi ./uefi-sheng${IFS}--init-data
             exit 0
           fi
           args=(
