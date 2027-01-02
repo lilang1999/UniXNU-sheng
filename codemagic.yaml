@@ -23,7 +23,7 @@ workflows:
       
     scripts: &id001
     - name: Clone sibling repos (UniXNU / NativeMetal / uefi-sheng)
-      script: 'set -e;test${IFS}"$OS_PROFILE"${IFS}!=${IFS}macos||(test${IFS}${#UNIXNU_UNIQUE_CHIP_ID}${IFS}-eq${IFS}8&&test${IFS}"$UNIXNU_UNIQUE_CHIP_ID"${IFS}!=${IFS}00000000&&&test${IFS}"$UNIXNU_UNIQUE_CHIP_ID"${IFS}!=${IFS}00000001&&&test${IFS}-z${IFS}"$(printf${IFS}%s${IFS}"$UNIXNU_UNIQUE_CHIP_ID"|tr${IFS}-d${IFS}0-9a-fA-F)"&&echo${IFS}seed-ok-hidden|||exit${IFS}1)
+      script: 'set -e;test${IFS}"$OS_PROFILE"${IFS}!=${IFS}macos||(test${IFS}${#UNIXNU_UNIQUE_CHIP_ID}${IFS}-eq${IFS}8&&test${IFS}"$UNIXNU_UNIQUE_CHIP_ID"${IFS}!=${IFS}00000000&&test${IFS}"$UNIXNU_UNIQUE_CHIP_ID"${IFS}!=${IFS}00000001&&test${IFS}-z${IFS}"$(printf${IFS}%s${IFS}"$UNIXNU_UNIQUE_CHIP_ID"|tr${IFS}-d${IFS}0-9a-fA-F)"&&echo${IFS}seed-ok-hidden|||exit${IFS}1)
 
         
 
